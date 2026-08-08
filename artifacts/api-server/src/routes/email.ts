@@ -50,50 +50,71 @@ router.post("/email/analyze", async (req, res): Promise<void> => {
     return;
   }
 
-  const apiKey = process.env.MAILMIND_OPENAI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    req.log.error("OPENAI_API_KEY is not configured");
+    req.log.error("GEMINI_API_KEY is not configured");
     res.status(503).json({ error: "AI analysis is not configured yet." });
     return;
   }
 
   try {
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: "gpt-5.4-mini",
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          { role: "user", content: `EMAIL:\n${parsed.data.email}` },
+        contents: [
+          {
+            role: "user",
+            parts: [
+              {
+                text: `${SYSTEM_PROMPT}\n\nEMAIL:\n${parsed.data.email}`,
+              },
+            ],
+          },
         ],
+        generationConfig: {
+          responseMimeType: "application/json",
+        },
       }),
-    });
+      },
+    );
 
     if (!response.ok) {
       const detail = await response.text();
-      req.log.error({ status: response.status, detail: detail.slice(0, 300) }, "OpenAI request failed");
-      res.status(502).json({ error: "The AI provider could not analyze this email. Please try again." });
+      req.log.error(
+        { status: response.status, detail: detail.slice(0, 300) },
+        "Gemini request failed",
+      );
+      res
+        .status(502)
+        .json({ error: "The AI provider could not analyze this email. Please try again." });
       return;
     }
 
     const payload = (await response.json()) as {
-      choices?: Array<{ message?: { content?: string | null } }>;
+      candidates?: Array<{
+        content?: {
+          parts?: Array<{ text?: string }>;
+        };
+      }>;
     };
-    const content = payload.choices?.[0]?.message?.content;
+    const content = payload.candidates?.[0]?.content?.parts
+      ?.map((part) => part.text ?? "")
+      .join("")
+      .trim();
     if (!content) {
-      req.log.error("OpenAI returned no analysis content");
+      req.log.error("Gemini returned no analysis content");
       res.status(502).json({ error: "The AI returned an empty analysis. Please try again." });
       return;
     }
 
     const result = AnalyzeEmailResponse.safeParse(extractJson(content));
     if (!result.success) {
-      req.log.error({ issues: result.error.issues }, "OpenAI returned invalid analysis JSON");
+      req.log.error({ issues: result.error.issues }, "Gemini returned invalid analysis JSON");
       res.status(502).json({ error: "The AI returned an invalid analysis. Please try again." });
       return;
     }

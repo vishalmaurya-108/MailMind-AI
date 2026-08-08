@@ -1,1 +1,1 @@
-- [Email analysis API compatibility](email-analysis-api.md) — keep model calls server-side and use bounded numeric score schemas for this workspace's Zod compatibility.
+- [Email analysis API compatibility](email-analysis-api.md) — keep Gemini calls server-side and use bounded numeric score schemas for this workspace's Zod compatibility.

@@ -26,7 +26,7 @@ MailMind AI analyzes pasted emails for urgency, action items, deadlines, securit
 - `artifacts/mailmind-ai/src/index.css` — MailMind visual theme and motion utilities
 - `artifacts/api-server/src/routes/email.ts` — secure AI analysis endpoint and enterprise analysis prompt
 - `lib/api-spec/openapi.yaml` — source of truth for the email analysis contract
-- `MAILMIND_OPENAI_API_KEY` — server-only provider credential stored as a Replit Secret
+- `GEMINI_API_KEY` — server-only Google Gemini credential stored as a Replit Secret
 
 ## Architecture decisions
 
