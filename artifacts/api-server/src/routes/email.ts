@@ -50,7 +50,7 @@ router.post("/email/analyze", async (req, res): Promise<void> => {
     return;
   }
 
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = process.env.MAILMIND_OPENAI_API_KEY;
   if (!apiKey) {
     req.log.error("OPENAI_API_KEY is not configured");
     res.status(503).json({ error: "AI analysis is not configured yet." });
