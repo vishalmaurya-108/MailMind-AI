@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: email
+    description: AI email intelligence operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,29 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /email/analyze:
+    post:
+      operationId: analyzeEmail
+      tags: [email]
+      summary: Analyze an email with AI
+      description: Analyzes email content for priority, phishing risk, sentiment, and a suggested reply.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailAnalysisInput"
+      responses:
+        "200":
+          description: Structured email intelligence result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailAnalysis"
+        "400":
+          description: Invalid email input
+        "500":
+          description: AI analysis failed
 components:
   schemas:
     HealthStatus:
@@ -33,4 +58,66 @@ components:
           type: string
       required:
         - status
+    EmailAnalysisInput:
+      type: object
+      properties:
+        email:
+          type: string
+          minLength: 10
+          maxLength: 50000
+      required:
+        - email
+    EmailAnalysis:
+      type: object
+      properties:
+        summary:
+          type: string
+        priority:
+          type: string
+          enum: [LOW, MEDIUM, HIGH]
+        priority_score:
+          type: number
+          minimum: 0
+          maximum: 100
+        category:
+          type: string
+        action_items:
+          type: array
+          items:
+            type: string
+        deadlines:
+          type: array
+          items:
+            type: string
+        phishing_risk:
+          type: string
+          enum: [SAFE, SUSPICIOUS, PHISHING]
+        phishing_score:
+          type: number
+          minimum: 0
+          maximum: 100
+        phishing_reasons:
+          type: array
+          items:
+            type: string
+        sentiment:
+          type: string
+          enum: [POSITIVE, NEUTRAL, NEGATIVE]
+        reply_intent:
+          type: string
+        suggested_reply:
+          type: string
+      required:
+        - summary
+        - priority
+        - priority_score
+        - category
+        - action_items
+        - deadlines
+        - phishing_risk
+        - phishing_score
+        - phishing_reasons
+        - sentiment
+        - reply_intent
+        - suggested_reply
 

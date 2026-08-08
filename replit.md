@@ -1,6 +1,6 @@
-# [Project name]
+# MailMind AI
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+MailMind AI analyzes pasted emails for urgency, action items, deadlines, security risk, sentiment, and a grounded suggested reply.
 
 ## Run & Operate
 
@@ -22,15 +22,20 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/mailmind-ai/src/App.tsx` — responsive MailMind dashboard and user interactions
+- `artifacts/mailmind-ai/src/index.css` — MailMind visual theme and motion utilities
+- `artifacts/api-server/src/routes/email.ts` — secure AI analysis endpoint and enterprise analysis prompt
+- `lib/api-spec/openapi.yaml` — source of truth for the email analysis contract
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Email analysis runs server-side so provider credentials never reach the browser.
+- The response is validated against the generated API schema before it is returned to the UI.
+- Empty arrays and `UNKNOWN` are used for genuinely undetermined information instead of fabricated details.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+Users can paste an email or load one of four samples, analyze it with structured AI output, review priority and phishing signals, copy a suggested reply, and clear the workspace.
 
 ## User preferences
 
