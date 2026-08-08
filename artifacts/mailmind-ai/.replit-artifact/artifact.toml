@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "MailMind AI"
+description = "An enterprise email intelligence dashboard that analyzes pasted emails for priority, deadlines, phishing risk, sentiment, action items, and suggested replies using structured AI output."
+version = "1.0.0"
+id = "artifacts/mailmind-ai"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21437
+
+[services.development]
+run = "pnpm --filter @workspace/mailmind-ai run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/mailmind-ai", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/mailmind-ai/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21437"
+BASE_PATH = "/"
